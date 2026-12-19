@@ -17,6 +17,16 @@ const productSchema = new mongoose.Schema(
       default: 0,
       min: [0, "Stock cannot be negative"],
     },
+    category: {
+      type: String,
+      required: [true, "Product category is required"],
+      lowercase: true, // "Phones" is saved as "phones"
+      trim: true,
+      enum: {
+        values: ["phones", "laptops", "headphones", "speakers", "accessories"],
+        message: "Category must be phones, laptops, headphones, speakers or accessories",
+      },
+    },
     condition: {
       type: String,
       enum: {

@@ -20,6 +20,18 @@
     {
       "key": "missingId",
       "value": "64b000000000000000000000"
+    },
+    {
+      "key": "seedPhone1",
+      "value": ""
+    },
+    {
+      "key": "seedPhone2",
+      "value": ""
+    },
+    {
+      "key": "seedLaptop",
+      "value": ""
     }
   ],
   "item": [
@@ -34,13 +46,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
-                  "const body = pm.response.json();",
-                  "pm.test(\"Has timestamps\", () => {",
-                  "  pm.expect(body.data).to.have.property(\"createdAt\");",
-                  "  pm.expect(body.data).to.have.property(\"updatedAt\");",
-                  "});",
-                  "pm.collectionVariables.set(\"staffId\", body.data._id);"
+                  "{",
+                  "  pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "  const body = pm.response.json();",
+                  "  pm.test(\"Has timestamps\", () => {",
+                  "    pm.expect(body.data).to.have.property(\"createdAt\");",
+                  "    pm.expect(body.data).to.have.property(\"updatedAt\");",
+                  "  });",
+                  "  pm.collectionVariables.set(\"staffId\", body.data._id);",
+                  "}"
                 ]
               }
             }
@@ -217,7 +231,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"iPhone 15\",\n  \"price\": 999,\n  \"stock\": 10,\n  \"condition\": \"new\"\n}"
+              "raw": "{\n  \"name\": \"iPhone 15\",\n  \"price\": 999,\n  \"category\": \"phones\",\n  \"stock\": 10,\n  \"condition\": \"new\"\n}"
             },
             "url": "{{baseUrl}}/products"
           }
@@ -273,7 +287,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Laptop\",\n  \"price\": 700,\n  \"condition\": \"broken\"\n}"
+              "raw": "{\n  \"name\": \"Laptop\",\n  \"price\": 700,\n  \"category\": \"phones\",\n  \"condition\": \"broken\"\n}"
             },
             "url": "{{baseUrl}}/products"
           }
@@ -520,7 +534,323 @@
       ]
     },
     {
-      "name": "3. Unknown route (404)",
+      "name": "3. Products - query string (bonus)",
+      "item": [
+        {
+          "name": "Seed: Galaxy S24 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"seedPhone1\", pm.response.json().data._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Galaxy S24\",\n  \"price\": 800,\n  \"category\": \"phones\",\n  \"stock\": 5\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "Seed: Pixel 8 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"seedPhone2\", pm.response.json().data._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pixel 8\",\n  \"price\": 600,\n  \"category\": \"phones\",\n  \"stock\": 5\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "Seed: ThinkPad X1 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"seedLaptop\", pm.response.json().data._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ThinkPad X1\",\n  \"price\": 1500,\n  \"category\": \"laptops\",\n  \"stock\": 5\n}"
+            },
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "Filter: ?category=phones (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json().data;",
+                  "  pm.test(\"Only phones\", () => { pm.expect(data.length).to.be.above(0); data.forEach(p => pm.expect(p.category).to.eql(\"phones\")); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?category=phones"
+          }
+        },
+        {
+          "name": "Sort: ?sort=price (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json().data;",
+                  "  pm.test(\"Sorted by price ascending\", () => { for (let i = 1; i < data.length; i++) pm.expect(data[i].price).to.be.at.least(data[i-1].price); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?sort=price"
+          }
+        },
+        {
+          "name": "Sort descending: ?sort=-price (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json().data;",
+                  "  pm.test(\"Sorted by price descending\", () => { for (let i = 1; i < data.length; i++) pm.expect(data[i].price).to.be.at.most(data[i-1].price); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?sort=-price"
+          }
+        },
+        {
+          "name": "Limit: ?limit=2 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json().data;",
+                  "  pm.test(\"At most 2 results\", () => pm.expect(data.length).to.be.at.most(2));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?limit=2"
+          }
+        },
+        {
+          "name": "All together: ?category=phones&sort=price&limit=5 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json().data;",
+                  "  pm.test(\"Only phones\", () => { pm.expect(data.length).to.be.above(0); data.forEach(p => pm.expect(p.category).to.eql(\"phones\")); });",
+                  "  pm.test(\"Sorted by price ascending\", () => { for (let i = 1; i < data.length; i++) pm.expect(data[i].price).to.be.at.least(data[i-1].price); });",
+                  "  pm.test(\"At most 5 results\", () => pm.expect(data.length).to.be.at.most(5));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?category=phones&sort=price&limit=5"
+          }
+        },
+        {
+          "name": "No query string returns everything (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "  pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "  const data = pm.response.json().data;",
+                  "  pm.test(\"Returns all seeded products\", () => pm.expect(data.length).to.be.at.least(3));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products"
+          }
+        },
+        {
+          "name": "Bad sort field: ?sort=color (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?sort=color"
+          }
+        },
+        {
+          "name": "Bad limit: ?limit=abc (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products?limit=abc"
+          }
+        },
+        {
+          "name": "Cleanup: delete Galaxy S24 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{seedPhone1}}"
+          }
+        },
+        {
+          "name": "Cleanup: delete Pixel 8 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{seedPhone2}}"
+          }
+        },
+        {
+          "name": "Cleanup: delete ThinkPad X1 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{seedLaptop}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Unknown route (404)",
       "event": [
         {
           "listen": "test",
