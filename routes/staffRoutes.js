@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getAll, getOne, create } from "../controllers/categoryController.js";
+import { getAll, getOne, create } from "../controllers/staffController.js";
 import { validateId } from "../middlewares/validateId.js";
 
 const router = Router();

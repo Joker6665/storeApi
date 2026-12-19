@@ -1,10 +1,9 @@
 import Product from "../models/Product.js";
-import Category from "../models/Category.js";
 
 // GET /api/products  -> 200
 export async function getAll(req, res, next) {
   try {
-    const products = await Product.find().populate("category", "name status");
+    const products = await Product.find();
     res.status(200).json({ count: products.length, data: products });
   } catch (err) {
     next(err);
@@ -14,7 +13,7 @@ export async function getAll(req, res, next) {
 // GET /api/products/:id  -> 200 or 404
 export async function getOne(req, res, next) {
   try {
-    const product = await Product.findById(req.params.id).populate("category", "name status");
+    const product = await Product.findById(req.params.id);
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
@@ -24,14 +23,9 @@ export async function getOne(req, res, next) {
   }
 }
 
-// POST /api/products  -> 201, 400 (validation) or 404 (category does not exist)
+// POST /api/products  -> 201 or 400
 export async function create(req, res, next) {
   try {
-    const { category } = req.body;
-    if (category && !(await Category.exists({ _id: category }))) {
-      return res.status(404).json({ message: "Category not found" });
-    }
-
     const product = await Product.create(req.body);
     res.status(201).json({ data: product });
   } catch (err) {
@@ -42,11 +36,6 @@ export async function create(req, res, next) {
 // PUT /api/products/:id  -> 200, 400 or 404
 export async function update(req, res, next) {
   try {
-    const { category } = req.body;
-    if (category && !(await Category.exists({ _id: category }))) {
-      return res.status(404).json({ message: "Category not found" });
-    }
-
     const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
       returnDocument: "after", // return the updated document, not the old one
       runValidators: true, // apply schema rules (required, enum, min) on update too

@@ -25,13 +25,11 @@ const productSchema = new mongoose.Schema(
       },
       default: "new",
     },
-    category: {
-      type: mongoose.Schema.Types.ObjectId, // link to a Category document
-      ref: "Category",
-      required: [true, "Product category is required"],
-    },
   },
-  { timestamps: true }
+  {
+    timestamps: true, // adds createdAt and updatedAt automatically
+    collection: "Products", // use the existing "Products" collection (Mongoose would otherwise pick "products")
+  }
 );
 
 const Product = mongoose.model("Product", productSchema);
